@@ -1,7 +1,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from sync import render, stable
+from sync import packages, render, stable
 
 
 class ReleaseTests(unittest.TestCase):
@@ -13,17 +13,28 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(stable(releases), "1.10.0")
         self.assertIsNone(stable([]))
 
+    def test_manifest(self):
+        self.assertTrue(packages())
+
     def test_checksum(self):
+        spec = dict(repository="example/demo", asset="demo.dmg", app="Demo.app",
+                    name="Demo", description="A test app", arch="arm64", macos="sonoma")
         with TemporaryDirectory() as work:
             directory = Path(work)
-            image = directory / "redisos.dmg"
+            image = directory / "demo.dmg"
             image.write_bytes(b"abc")
-            (directory / "redisos.dmg.sha256").write_text(
-                "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  redisos.dmg\n")
-            self.assertIn('version "0.9.0"', render("0.9.0", directory))
+            (directory / "demo.dmg.sha256").write_text(
+                "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  demo.dmg\n")
+            self.assertIn('version "0.9.0"', render("demo", spec, "0.9.0", directory))
+            result = render("demo", spec, "0.9.0", directory)
+            self.assertIn("example/demo/releases/download/v#{version}/demo.dmg", result)
+            self.assertIn('app "Demo.app"', result)
+            self.assertIn("depends_on arch: :arm64", result)
+            spec["arch"] = "universal"
+            self.assertNotIn("depends_on arch", render("demo", spec, "0.9.0", directory))
             image.write_bytes(b"changed")
             with self.assertRaises(ValueError):
-                render("0.9.0", directory)
+                render("demo", spec, "0.9.0", directory)
 
 
 if __name__ == "__main__":

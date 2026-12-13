@@ -1,21 +1,41 @@
-# Homebrew tap for redisos
+# Barış Eser — Homebrew Tap
 
-Install on Apple Silicon running macOS 14 or newer after the first stable release has synced.
+Personal Homebrew tap for macOS applications and command-line tools developed by Barış Eser.
+
+## Applications
+
+| Application | Description | Installation |
+| --- | --- | --- |
+| [redisos](https://github.com/bariseser/redisos) | Native Redis client for macOS | `brew install --cask bariseser/tap/redisos` |
+
+Installation becomes available after an application's first stable release has synced. Check [Casks](Casks) for published app packages and [Formula](Formula) for command-line tools.
+
+## Usage
 
 ```sh
+brew tap bariseser/tap
 brew install --cask bariseser/tap/redisos
 brew upgrade --cask redisos
 brew uninstall --cask redisos
 ```
 
-The cask installs the complete app. No Go installation is needed. Current builds are ad hoc signed and have not been notarized by Apple. Gatekeeper may prevent the app from opening.
+## Adding an application
+
+1. Add a record in [packages.json](packages.json) using a lowercase cask token. Specify the GitHub repository, display name, description, DMG filename, app bundle, architecture and minimum macOS codename.
+2. Publish stable GitHub releases tagged `vX.Y.Z` containing the DMG and a matching `.dmg.sha256` file generated with `shasum -a 256 Example.dmg > Example.dmg.sha256`.
+3. After publishing a stable release, dispatch the tap workflow from the application repository.
+
+```yaml
+- name: Request Homebrew sync
+  env:
+    GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+  run: gh workflow run sync.yml --repo bariseser/homebrew-tap --ref master
+```
+
+Use a fine-grained token scoped to this tap with Actions read and write permission. Store it as a repository secret in the application repository. The tap commits generated casks using its own GitHub token. Direct commits to the default branch must be allowed.
 
 ## Maintenance
 
-The **Update redisos cask** workflow checks [redisos releases](https://github.com/bariseser/redisos/releases) after pushes to the default branch and at minute 17 of every second UTC hour. To sync immediately, open Actions → Update redisos cask → Run workflow on the default branch.
+The [sync workflow](https://github.com/bariseser/homebrew-tap/actions/workflows/sync.yml) runs on dispatch or a default branch push. Each run checks every configured public repository, skips drafts and prereleases, and verifies the checksum before generating a cask. It never downgrades a package or replaces a published version. Publish a new version for changed artifacts.
 
-The workflow ignores drafts and prereleases, picks the highest stable vX.Y.Z tag and downloads redisos.dmg and redisos.dmg.sha256. It verifies the digest before generating Casks/redisos.rb. The first stable release creates the file. Never replace a published disk image in place. Use a new version.
-
-The built-in GitHub token needs Contents write permission on this repository. Direct bot commits must be allowed on the default branch. No personal token or cross-repository write permission is needed. If scheduled runs stop after repository inactivity, re-enable the workflow and run it manually.
-
-Run `python3 scripts/test_sync.py` for offline tests. To preview an update locally, authenticate GitHub CLI and run `python3 scripts/sync.py`. This writes the local cask without committing it.
+To retry a sync, use Actions → Sync Homebrew packages → Run workflow on master. Run `python3 scripts/test_sync.py` for offline tests. The generator handles DMG casks. Maintain CLI formulae separately under Formula.

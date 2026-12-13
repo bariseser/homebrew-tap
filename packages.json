@@ -1,0 +1,11 @@
+{
+  "redisos": {
+    "repository": "bariseser/redisos",
+    "name": "redisos",
+    "description": "Native Redis client for macOS",
+    "asset": "redisos.dmg",
+    "app": "redisos.app",
+    "arch": "arm64",
+    "macos": "sonoma"
+  }
+}
