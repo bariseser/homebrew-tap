@@ -6,7 +6,7 @@ Personal Homebrew tap for macOS applications and command-line tools developed by
 
 | Application | Description | Installation |
 | --- | --- | --- |
-| [redisos](https://github.com/bariseser/redisos) | Native Redis client for macOS | `brew install --cask bariseser/tap/redisos` |
+| [redisos](https://github.com/bariseser/redisos) | Native Redis client for Intel and Apple Silicon Macs (macOS 14+) | `brew install --cask bariseser/tap/redisos` |
 
 Installation becomes available after an application's first stable release has synced. Check [Casks](Casks) for published app packages and [Formula](Formula) for command-line tools.
 
