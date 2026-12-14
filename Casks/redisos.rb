@@ -1,6 +1,6 @@
 cask "redisos" do
-  version "0.0.1"
-  sha256 "42314d5c09b147bcd16ba424d193546dc967a9f0ac7dc5bdca16e1ddedf36785"
+  version "0.0.2"
+  sha256 "4566f89247689746ee6e1e3e791708b79674c1c34f70a14cb29510ee31d10417"
 
   url "https://github.com/bariseser/redisos/releases/download/v#{version}/redisos.dmg"
   name "redisos"
