@@ -30,6 +30,7 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn("example/demo/releases/download/v#{version}/demo.dmg", result)
             self.assertIn('app "Demo.app"', result)
             self.assertIn("depends_on arch: :arm64", result)
+            self.assertIn("  depends_on macos: :sonoma", result.splitlines())
             spec["arch"] = "universal"
             self.assertNotIn("depends_on arch", render("demo", spec, "0.9.0", directory))
             image.write_bytes(b"changed")

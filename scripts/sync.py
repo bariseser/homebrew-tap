@@ -63,7 +63,7 @@ def render(token, spec, version, directory):
   desc "{spec["description"]}"
   homepage "https://github.com/{repo}"
 
-{arch}  depends_on macos: ">= :{spec["macos"]}"
+{arch}  depends_on macos: :{spec["macos"]}
 
   app "{spec["app"]}"
 end

@@ -7,7 +7,7 @@ cask "redisos" do
   desc "Native Redis client for macOS"
   homepage "https://github.com/bariseser/redisos"
 
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "redisos.app"
 end
